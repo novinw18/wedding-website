@@ -916,3 +916,9 @@ html.gate-open .intro * { animation-play-state: paused !important; }
 @media (min-width: 761px) and (max-width: 960px) {
   .moodboard figure { flex-basis: calc((100% - 32px) / 3); }
 }
+
+/* Mood board: four across on wide screens */
+@media (min-width: 961px) {
+  .moodboard { max-width: 1040px; }
+  .moodboard figure { flex: 0 0 calc((100% - 48px) / 4); }
+}
