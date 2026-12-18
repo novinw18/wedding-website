@@ -922,3 +922,4 @@ html.gate-open .intro * { animation-play-state: paused !important; }
   .moodboard { max-width: 1040px; }
   .moodboard figure { flex: 0 0 calc((100% - 48px) / 4); }
 }
+.section-divider { background: linear-gradient(180deg, var(--ivory), var(--lilac-mist)); }
