@@ -937,3 +937,11 @@ html.gate-open .intro * { animation-play-state: paused !important; }
 @media (max-width: 480px) {
   .story-photo { max-width: 340px; border-radius: 0; }
 }
+
+/* Bradman Museum card: cricket bat and ball */
+.info-card--cricket { position: relative; overflow: hidden; }
+.cricket-icon {
+  position: absolute; right: 14px; bottom: 10px; font-size: 2.2rem; line-height: 1;
+  transform: rotate(-12deg); transform-origin: 70% 80%; transition: transform .5s var(--ease-out);
+}
+.info-card--cricket:hover .cricket-icon { transform: rotate(-38deg); }
