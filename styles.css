@@ -891,3 +891,13 @@ html.gate-open .intro * { animation-play-state: paused !important; }
   .story-photo { border-radius: 180px 180px var(--radius) var(--radius) / 70px 70px var(--radius) var(--radius); }
 }
 .story-card sup { font-size: .6em; vertical-align: super; line-height: 0; }
+
+/* Our Story photo: slimmer, taller arch */
+.story-photo {
+  max-width: 440px; aspect-ratio: 1 / 1.08;
+  border-radius: 220px 220px var(--radius) var(--radius) / 170px 170px var(--radius) var(--radius);
+}
+.story-photo img { object-position: 52% 45%; }
+@media (max-width: 480px) {
+  .story-photo { max-width: 320px; border-radius: 160px 160px var(--radius) var(--radius) / 125px 125px var(--radius) var(--radius); }
+}
