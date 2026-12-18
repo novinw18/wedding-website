@@ -255,11 +255,12 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
   }
 })();
 
-/* ---- Welcome questionnaire: "Want to come to our wedding?" ---- */
+/* ---- Overlay: guest password on first visit, questionnaire before the RSVP form ---- */
 (function gate() {
   const el = document.getElementById("gate");
-  if (!el || el.hidden) return;
+  if (!el) return;
   const html = document.documentElement;
+  let mode = html.classList.contains("gate-open") ? "password" : null;
   const card = document.getElementById("gate-card");
   const yes = document.getElementById("gate-yes");
   const no = document.getElementById("gate-no");
@@ -335,6 +336,12 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
   /* --- Moving between steps --- */
   const steps = [...el.querySelectorAll(".gate-step")];
   let current = 0;
+  function showStep(n) {
+    steps.forEach((s) => s.classList.remove("is-active", "is-leaving"));
+    current = n;
+    steps[n].classList.add("is-active");
+    card.classList.toggle("is-pass", steps[n].classList.contains("gate-step--pass"));
+  }
   function goTo(n) {
     const prev = steps[current];
     prev.classList.remove("is-active");
@@ -350,10 +357,11 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 
   // "Yes" → first quiz question
   yes.addEventListener("click", () => {
+    if (current !== 0) return;
     const b = yes.getBoundingClientRect();
     confetti(70, b.left + b.width / 2, b.top + b.height / 2);
     setTimeout(() => goTo(1), 350);
-  }, { once: true });
+  });
 
   // Any answer moves to the next question
   el.querySelectorAll(".gate-options").forEach((group) => {
@@ -370,9 +378,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
     });
   });
 
-  // "You passed!" → password → K&N reveal → website
+  // Password (first visit) and "You passed!" (RSVP questionnaire)
   let leaving = false;
-  let askedPassword = false;
+  let passTimer = null;
   const pwStep = el.querySelector(".gate-step--password");
   const pwForm = document.getElementById("gate-pw");
   const pwInput = document.getElementById("gate-pw-input");
@@ -384,16 +392,11 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
   el.addEventListener("scroll", () => { el.scrollTop = 0; el.scrollLeft = 0; });
 
   function passed() {
+    try { localStorage.setItem("kn-quiz-done", "1"); } catch (e) {}
     confetti(200, innerWidth / 2, innerHeight * 0.4);
     setTimeout(() => confetti(120, innerWidth * 0.2, innerHeight * 0.3), 450);
     setTimeout(() => confetti(120, innerWidth * 0.8, innerHeight * 0.3), 750);
-    setTimeout(askPassword, 4200);
-  }
-  function askPassword() {
-    if (askedPassword) return;
-    askedPassword = true;
-    goTo(steps.indexOf(pwStep));
-    setTimeout(() => pwInput.focus({ preventScroll: true }), 700);
+    passTimer = setTimeout(finishQuiz, 4500);
   }
 
   async function sha256(text) {
@@ -466,15 +469,86 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
       pwInput.setSelectionRange(0, pwInput.value.length);
     }
   });
-  function leave() {
+  // Hide the overlay (kept in the page so the RSVP button can reopen it).
+  function hideOverlay(after) {
     if (leaving) return;
     leaving = true;
     el.classList.add("gate--leaving");
     html.classList.remove("gate-open");
-    document.dispatchEvent(new Event("gate:done"));
-    setTimeout(() => el.remove(), 800);
+    setTimeout(() => {
+      el.hidden = true;
+      el.classList.remove("gate--leaving", "gate--password", "gate--rsvp");
+      leaving = false;
+      mode = null;
+      if (after) after();
+    }, 750);
   }
-  document.getElementById("gate-enter").addEventListener("click", askPassword);
+  // Password accepted → K&N reveal → website
+  function leave() {
+    document.dispatchEvent(new Event("gate:done"));
+    hideOverlay();
+  }
+
+  // Reset the questionnaire so it can be played again.
+  function resetQuiz() {
+    dodges = 0; last = 0;
+    no.classList.remove("is-loose");
+    no.removeAttribute("style");
+    no.textContent = "No";
+    yes.style.removeProperty("--grow");
+    hint.textContent = "";
+    el.querySelectorAll(".gate-options").forEach((g) => {
+      g.classList.remove("is-answered");
+      g.querySelectorAll(".is-picked").forEach((b) => b.classList.remove("is-picked"));
+    });
+  }
+
+  // RSVP button → questionnaire
+  function openQuiz() {
+    resetQuiz();
+    clearTimeout(passTimer);
+    mode = "rsvp";
+    el.classList.add("gate--rsvp");
+    showStep(0);
+    el.hidden = false;
+    html.classList.add("gate-open");
+  }
+  // "You passed!" → close and reveal the RSVP form
+  function finishQuiz() {
+    if (mode !== "rsvp") return;
+    clearTimeout(passTimer);
+    hideOverlay(revealForm);
+  }
+  function revealForm() {
+    const form = document.getElementById("rsvp-form");
+    const start = document.getElementById("rsvp-start");
+    if (!form) return;
+    form.hidden = false;
+    if (start) start.hidden = true;
+    form.classList.add("is-revealed");
+    form.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    setTimeout(() => { const f = form.querySelector("input:not([type=hidden]):not([name=bot-field])"); if (f) f.focus({ preventScroll: true }); }, 600);
+  }
+
+  document.getElementById("gate-enter").addEventListener("click", finishQuiz);
+  document.getElementById("gate-close").addEventListener("click", () => { if (mode === "rsvp") { clearTimeout(passTimer); hideOverlay(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && mode === "rsvp" && !el.hidden) { clearTimeout(passTimer); hideOverlay(); } });
+
+  const rsvpOpen = document.getElementById("rsvp-open");
+  if (rsvpOpen) {
+    rsvpOpen.addEventListener("click", () => {
+      let done = false;
+      try { done = localStorage.getItem("kn-quiz-done") === "1"; } catch (e) {}
+      if (done) revealForm(); else openQuiz();
+    });
+  }
+
+  // First visit: password only.
+  if (mode === "password") {
+    el.classList.add("gate--password");
+    showStep(steps.indexOf(pwStep));
+    setTimeout(() => pwInput.focus({ preventScroll: true }), 700);
+  }
 
   /* --- Confetti (one shared canvas and animation loop) --- */
   const canvas = document.getElementById("confetti");
@@ -544,7 +618,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
   const selector = [
     ".section-head", ".lede", ".story-photo", ".story-card", ".info-card", ".spot",
     ".venue-banner", ".venue-copy", ".map-frame", ".stay-feature", ".moodboard figure",
-    ".g-item", ".menu-course", ".diet-note", ".rsvp-form", ".faq details", ".sub-head", ".tip",
+    ".g-item", ".menu-course", ".diet-note", ".rsvp-start", ".faq details", ".sub-head", ".tip",
   ].join(",");
   const els = [...document.querySelectorAll(selector)].filter(
     (el) => !el.closest(".hero") && !el.classList.contains("reveal")

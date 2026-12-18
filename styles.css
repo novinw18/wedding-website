@@ -945,3 +945,21 @@ html.gate-open .intro * { animation-play-state: paused !important; }
   transform: rotate(-12deg); transform-origin: 70% 80%; transition: transform .5s var(--ease-out);
 }
 .info-card--cricket:hover .cricket-icon { transform: rotate(-38deg); }
+
+/* ---------- RSVP: button first, form after the questionnaire ---------- */
+.rsvp-start { text-align: center; margin-top: 36px; }
+.rsvp-start[hidden] { display: none; }
+.rsvp-open { font-size: .95rem; padding: 20px 52px; box-shadow: 0 12px 30px rgba(95,74,128,.3); animation: yesGlow 2.4s ease-in-out infinite; }
+.rsvp-start .fine { margin-top: 14px; }
+.rsvp-form[hidden] { display: none; }
+.rsvp-form.is-revealed { animation: fadeUp .8s var(--ease-out); }
+
+/* Close button on the questionnaire (not on the password screen) */
+.gate-close {
+  position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 50%;
+  border: 0; background: rgba(122,99,157,.1); color: var(--plum); font-size: 1.5rem; line-height: 1; cursor: pointer;
+  display: none; place-items: center; transition: background .2s;
+}
+.gate-close:hover { background: rgba(122,99,157,.2); }
+.gate--rsvp .gate-close { display: grid; }
+.gate--rsvp .gate-card.is-pass .gate-close { display: none; }
