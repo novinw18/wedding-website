@@ -890,3 +890,4 @@ html.gate-open .intro * { animation-play-state: paused !important; }
 @media (max-width: 480px) {
   .story-photo { border-radius: 180px 180px var(--radius) var(--radius) / 70px 70px var(--radius) var(--radius); }
 }
+.story-card sup { font-size: .6em; vertical-align: super; line-height: 0; }
