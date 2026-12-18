@@ -907,3 +907,12 @@ html.gate-open .intro * { animation-play-state: paused !important; }
 @media (max-width: 760px) { .card-grid--stay { grid-template-columns: 1fr; } }
 .card-link { display: inline-block; margin-top: 12px; font-weight: 600; font-size: .9rem; color: var(--lilac-dark); text-decoration: none; border-bottom: 1.5px solid var(--lilac); padding-bottom: 2px; transition: border-color .2s, color .2s; }
 .card-link:hover { color: var(--plum); border-color: var(--lilac-deep); }
+
+/* Mood board: centre an uneven last row on desktop */
+@media (min-width: 761px) {
+  .moodboard { display: flex; flex-wrap: wrap; justify-content: center; }
+  .moodboard figure { flex: 0 0 calc((100% - 32px) / 3); }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .moodboard figure { flex-basis: calc((100% - 32px) / 3); }
+}
