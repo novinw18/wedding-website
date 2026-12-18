@@ -923,3 +923,17 @@ html.gate-open .intro * { animation-play-state: paused !important; }
   .moodboard figure { flex: 0 0 calc((100% - 48px) / 4); }
 }
 .section-divider { background: linear-gradient(180deg, var(--ivory), var(--lilac-mist)); }
+
+/* Our Story photo: hexagon frame with a thin lilac outline */
+.story-photo {
+  --hex: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  max-width: 520px; aspect-ratio: 1.155 / 1;
+  border-radius: 0; box-shadow: none; overflow: visible;
+  padding: 3px; background: linear-gradient(135deg, var(--lilac), var(--butter), var(--sage));
+  clip-path: var(--hex);
+}
+.story-photo img { clip-path: var(--hex); object-position: 50% 40%; }
+.story-photo.reveal--photo, .story-photo.reveal--photo.in { clip-path: var(--hex); }
+@media (max-width: 480px) {
+  .story-photo { max-width: 340px; border-radius: 0; }
+}
