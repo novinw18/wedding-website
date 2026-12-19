@@ -963,3 +963,60 @@ html.gate-open .intro * { animation-play-state: paused !important; }
 .gate-close:hover { background: rgba(122,99,157,.2); }
 .gate--rsvp .gate-close { display: grid; }
 .gate--rsvp .gate-card.is-pass .gate-close { display: none; }
+
+/* Quiz: "wrong" answer (wearing white) */
+.gate-options button.is-wrong {
+  border-color: #B4546A; background: #FBEFF2; color: #8E3448;
+  animation: shake .45s ease;
+}
+.gate-options button.is-wrong::after { content: "✕"; background: #B4546A; transform: scale(1); }
+.gate-error {
+  min-height: 1.4em; margin: 14px 0 0; text-align: center; font-weight: 600; font-size: .95rem; color: #9E3D55;
+  opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s;
+}
+.gate-error.is-shown { opacity: 1; transform: none; }
+.gate-step.is-active .gate-options button:nth-child(4) { animation-delay: .65s; }
+.gate-step.is-active .gate-options button.is-wrong { animation: shake .45s ease; }
+
+/* ---------- Our Story: hexagon photo with floral frame ---------- */
+.story-frame {
+  position: relative; width: min(500px, 86%); aspect-ratio: 1155 / 1000;
+  margin: 24px auto 72px;
+}
+.story-frame .story-photo {
+  position: absolute; inset: 5.5% 5%; margin: 0; max-width: none; width: auto; aspect-ratio: auto;
+  padding: 0; background: none; box-shadow: none; border-radius: 0;
+}
+.story-frame .story-photo img { width: 100%; height: 100%; object-fit: cover; }
+.story-deco {
+  position: absolute; pointer-events: none; overflow: visible;
+  left: calc(-130 / 1155 * 100%); top: calc(-130 / 1000 * 100%);
+  width: calc(1415 / 1155 * 100%); height: calc(1260 / 1000 * 100%);
+}
+.story-deco .deco-tl, .story-deco .deco-br { transform-box: fill-box; transform-origin: center; }
+.story-frame:hover .deco-tl { animation: decoSway 3s ease-in-out; }
+.story-frame:hover .deco-br { animation: decoSway 3s ease-in-out .2s; }
+@keyframes decoSway { 30% { transform: rotate(-3deg); } 65% { transform: rotate(2deg); } }
+@media (max-width: 480px) {
+  .story-frame { width: 78%; margin-bottom: 56px; }
+}
+/* Photo fills the inner hexagon line */
+.story-frame .story-photo { inset: calc(19.6 / 1000 * 100%) calc(22 / 1155 * 100%); }
+
+/* Photo fills both hexagons (inner line and the offset outer line) */
+.story-frame .story-photo {
+  --hex2: polygon(73.29% 0%, 24.43% 0%, 0% 48.98%, 24.43% 97.96%, 25.70% 97.96%, 26.71% 100%, 75.57% 100%, 100% 51.02%, 75.57% 2.04%, 74.30% 2.04%);
+  inset: auto;
+  left: calc(21.5 / 1155 * 100%); top: calc(18.62 / 1000 * 100%);
+  width: calc(1138 / 1155 * 100%); height: calc(982.76 / 1000 * 100%);
+  clip-path: var(--hex2);
+}
+.story-frame .story-photo img { clip-path: none; }
+.story-frame .story-photo.reveal--photo, .story-frame .story-photo.reveal--photo.in { clip-path: var(--hex2); }
+
+/* Photo only where both hexagons overlap; the strips between the two lines stay empty */
+.story-frame .story-photo {
+  --hex2: polygon(74.40% 100%, 100% 48.94%, 75.47% 0%, 25.60% 0%, 0% 51.06%, 24.53% 100%);
+  left: calc(47.5 / 1155 * 100%); top: calc(38.62 / 1000 * 100%);
+  width: calc(1086 / 1155 * 100%); height: calc(942.76 / 1000 * 100%);
+}

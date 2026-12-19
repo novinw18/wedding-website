@@ -368,6 +368,16 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
     group.addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn || group.classList.contains("is-answered")) return;
+      const err = group.parentElement.querySelector(".gate-error");
+      // A "wrong" answer (e.g. wearing white): show an error and let them pick again.
+      if (btn.dataset.wrong) {
+        btn.classList.remove("is-wrong");
+        void btn.offsetWidth;
+        btn.classList.add("is-wrong");
+        if (err) { err.textContent = btn.dataset.wrong; err.classList.add("is-shown"); }
+        return;
+      }
+      if (err) err.classList.remove("is-shown");
       group.classList.add("is-answered");
       btn.classList.add("is-picked");
       const i = steps.indexOf(group.closest(".gate-step"));
@@ -499,8 +509,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
     hint.textContent = "";
     el.querySelectorAll(".gate-options").forEach((g) => {
       g.classList.remove("is-answered");
-      g.querySelectorAll(".is-picked").forEach((b) => b.classList.remove("is-picked"));
+      g.querySelectorAll(".is-picked, .is-wrong").forEach((b) => b.classList.remove("is-picked", "is-wrong"));
     });
+    el.querySelectorAll(".gate-error").forEach((e) => { e.textContent = ""; e.classList.remove("is-shown"); });
   }
 
   // RSVP button → questionnaire
